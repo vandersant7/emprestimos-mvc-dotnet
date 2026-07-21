@@ -1,0 +1,69 @@
+﻿@model EmprestimosApp.Models.DTOs.UsuarioRegistroDTO
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+@if(TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger text-center" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if(TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success text-center" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="d-flex justify-content-center align-items-center">
+    <div class="card shadow" style="max-width: 400px; width: 100%;">
+        <div class="card-body p-4">
+
+            <h2 class="text-center mb-4">Login</h2>
+
+            <form asp-controller="Login" asp-action="Login" method="post">
+
+                <div class="mb-3">
+                    <label for="Email" class="form-label">E-mail</label>
+                    <input type="email"
+                           class="form-control"
+                           id="Email"
+                           name="Email"
+                           placeholder="Digite seu e-mail"
+                           required 
+                           asp-for="Email"/>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Password" class="form-label">Senha</label>
+                    <input type="password"
+                           class="form-control"
+                           id="Password"
+                           name="Password"
+                           placeholder="Digite sua senha"
+                           required 
+                           asp-for="Senha"/>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        Entrar
+                    </button>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a asp-controller="Login"
+                           asp-action="Registrar"
+                           class="btn btn-link">
+                        Cadastrar
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
