@@ -7,7 +7,8 @@
     <h1>Minha área</h1>
     <p>Olá, @Model.Nome. Papel: @string.Join(", ", Model.Papeis).</p>
     <p class="texto-apoio">
-        Área provisória da Etapa 2 (autorização). Seus empréstimos e o
-        histórico entram nas próximas etapas.
+        Seus empréstimos e o histórico entram nas próximas etapas.
+        Por enquanto, explore o catálogo de livros.
     </p>
+    <p><a class="botao" asp-controller="Livros" asp-action="Index">Ver catálogo</a></p>
 </section>

@@ -7,7 +7,8 @@
     <h1>Painel do administrador</h1>
     <p>Olá, @Model.Nome. Papel: @string.Join(", ", Model.Papeis).</p>
     <p class="texto-apoio">
-        Área provisória da Etapa 2 (autorização). O dashboard gerencial,
-        o catálogo e a gestão de empréstimos entram nas próximas etapas.
+        O dashboard gerencial e a gestão de empréstimos entram nas
+        próximas etapas. Por enquanto, gerencie o catálogo de livros.
     </p>
+    <p><a class="botao" asp-controller="Livros" asp-action="Index">Gerenciar catálogo</a></p>
 </section>

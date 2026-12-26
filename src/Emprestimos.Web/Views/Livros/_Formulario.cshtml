@@ -1,0 +1,33 @@
+@model LivroFormularioViewModel
+
+<div asp-validation-summary="ModelOnly" class="alerta alerta-erro"></div>
+<div class="campo">
+    <label asp-for="Titulo"></label>
+    <input asp-for="Titulo" autocomplete="off" />
+    <span asp-validation-for="Titulo" class="erro-validacao"></span>
+</div>
+<div class="campo">
+    <label asp-for="Autor"></label>
+    <input asp-for="Autor" autocomplete="off" />
+    <span asp-validation-for="Autor" class="erro-validacao"></span>
+</div>
+<div class="campo">
+    <label asp-for="Isbn"></label>
+    <input asp-for="Isbn" autocomplete="off" placeholder="978-85-359-0277-8" />
+    <span asp-validation-for="Isbn" class="erro-validacao"></span>
+</div>
+<div class="campo">
+    <label asp-for="AnoPublicacao"></label>
+    <input asp-for="AnoPublicacao" type="number" min="1500" />
+    <span asp-validation-for="AnoPublicacao" class="erro-validacao"></span>
+</div>
+<div class="campo">
+    <label asp-for="Categoria"></label>
+    <input asp-for="Categoria" autocomplete="off" placeholder="Ex.: Romance, Tecnologia" />
+    <span asp-validation-for="Categoria" class="erro-validacao"></span>
+</div>
+<div class="campo">
+    <label asp-for="QuantidadeTotal"></label>
+    <input asp-for="QuantidadeTotal" type="number" min="1" />
+    <span asp-validation-for="QuantidadeTotal" class="erro-validacao"></span>
+</div>

@@ -1,0 +1,63 @@
+@model LivroDetalhesDto
+@{
+    ViewData["Title"] = Model.Titulo;
+    bool ehAdmin = User.IsInRole(Papeis.Admin);
+}
+
+<section>
+    <h1>@Model.Titulo</h1>
+    <dl class="detalhes">
+        <dt>Autor</dt><dd>@Model.Autor</dd>
+        <dt>ISBN</dt><dd>@Model.Isbn</dd>
+        <dt>Ano de publicação</dt><dd>@Model.AnoPublicacao</dd>
+        <dt>Categoria</dt><dd>@Model.Categoria</dd>
+        <dt>Exemplares</dt>
+        <dd>@Model.QuantidadeDisponivel disponível(is) de @Model.QuantidadeTotal (@Model.QuantidadeEmprestada emprestado(s))</dd>
+    </dl>
+
+    <p class="acoes-pagina">
+        <a class="botao botao-secundario" asp-action="Index">Voltar ao catálogo</a>
+        @if (ehAdmin)
+        {
+            <a class="botao" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
+            <a class="botao botao-perigo" asp-action="Excluir" asp-route-id="@Model.Id">Excluir</a>
+        }
+    </p>
+
+    @if (Model.Historico is not null)
+    {
+        <h2>Histórico de empréstimos</h2>
+        @if (Model.Historico.Count == 0)
+        {
+            <p class="estado-vazio">Este livro ainda não foi emprestado.</p>
+        }
+        else
+        {
+            <div class="tabela-rolavel">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th scope="col">Leitor</th>
+                            <th scope="col">Empréstimo</th>
+                            <th scope="col">Devolução prevista</th>
+                            <th scope="col">Devolução</th>
+                            <th scope="col">Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (HistoricoEmprestimoDto item in Model.Historico)
+                        {
+                            <tr>
+                                <td>@item.LeitorNome</td>
+                                <td>@item.DataEmprestimo.ToString("dd/MM/yyyy")</td>
+                                <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
+                                <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@(item.Atrasado ? "Atrasado" : item.Ativo ? "Ativo" : "Devolvido")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>

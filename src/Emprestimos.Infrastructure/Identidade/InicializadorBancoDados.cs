@@ -1,4 +1,5 @@
 using Emprestimos.Application.Abstracoes;
+using Emprestimos.Domain.Livros;
 using Emprestimos.Infrastructure.Persistencia;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,10 @@ public sealed class InicializadorBancoDados(
             return;
         }
 
+        // Livros de demonstração para o catálogo não nascer vazio em
+        // desenvolvimento; clássicos reais, identificados como seed demo.
+        await GarantirLivrosDemoAsync(cancellationToken);
+
         SeedDemoOptions opcoes = seedDemo.Value;
         if (!opcoes.Configurado)
         {
@@ -54,6 +59,45 @@ public sealed class InicializadorBancoDados(
 
         await GarantirContaDemoAsync(opcoes.AdminEmail, opcoes.AdminSenha!, "Admin", "Demo", Papeis.Admin);
         await GarantirContaDemoAsync(opcoes.LeitorEmail, opcoes.LeitorSenha!, "Leitor", "Demo", Papeis.Leitor);
+    }
+
+    private async Task GarantirLivrosDemoAsync(CancellationToken cancellationToken)
+    {
+        // Seed de demonstração (somente desenvolvimento): clássicos com
+        // ISBN válido, inseridos uma única vez (idempotente pelo ISBN).
+        (string Titulo, string Autor, string Isbn, int Ano, string Categoria, int Quantidade)[] demo =
+        [
+            ("Dom Casmurro", "Machado de Assis", "9788535902778", 1899, "Romance", 3),
+            ("Dom Quixote", "Miguel de Cervantes", "9780142437230", 1605, "Romance", 2),
+            ("Orgulho e Preconceito", "Jane Austen", "9780141439518", 1813, "Romance", 2),
+            ("1984", "George Orwell", "9780451524935", 1949, "Ficção", 4),
+            ("O Sol é para Todos", "Harper Lee", "9780061120084", 1960, "Ficção", 2),
+            ("O Hobbit", "J.R.R. Tolkien", "9788595084742", 1937, "Fantasia", 3),
+            ("Código Limpo", "Robert C. Martin", "9780132350884", 2008, "Tecnologia", 2),
+            ("O Programador Pragmático", "David Thomas e Andrew Hunt", "9780135957059", 2019, "Tecnologia", 1),
+        ];
+
+        DateTime agora = DateTime.UtcNow;
+        bool adicionou = false;
+        foreach (var item in demo)
+        {
+            Isbn isbn = Isbn.Criar(item.Isbn);
+            bool existe = await contexto.Livros
+                .AnyAsync(l => l.Isbn == isbn, cancellationToken);
+            if (!existe)
+            {
+                contexto.Livros.Add(Livro.Criar(
+                    item.Titulo, item.Autor, item.Isbn, item.Ano,
+                    item.Categoria, item.Quantidade, agora));
+                adicionou = true;
+            }
+        }
+
+        if (adicionou)
+        {
+            await contexto.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Livros de demonstração inseridos no catálogo (desenvolvimento).");
+        }
     }
 
     private async Task GarantirPapeisAsync()

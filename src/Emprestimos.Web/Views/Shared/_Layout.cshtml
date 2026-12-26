@@ -12,6 +12,7 @@
         <nav class="navegacao" aria-label="Principal">
             @if (User.Identity?.IsAuthenticated == true)
             {
+                <a asp-controller="Livros" asp-action="Index">Catálogo</a>
                 <a asp-controller="MinhaArea" asp-action="Index">Minha área</a>
                 @if (User.IsInRole(Papeis.Admin))
                 {

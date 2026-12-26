@@ -99,11 +99,23 @@ namespace Emprestimos.Infrastructure.Persistencia.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("autor");
 
+                    b.Property<string>("AutorBusca")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("autor_busca");
+
                     b.Property<string>("Categoria")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("categoria");
+
+                    b.Property<string>("CategoriaBusca")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("categoria_busca");
 
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
@@ -133,6 +145,12 @@ namespace Emprestimos.Infrastructure.Persistencia.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("titulo");
 
+                    b.Property<string>("TituloBusca")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("titulo_busca");
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -141,10 +159,19 @@ namespace Emprestimos.Infrastructure.Persistencia.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AutorBusca")
+                        .HasDatabaseName("ix_livros_autor_busca");
+
+                    b.HasIndex("CategoriaBusca")
+                        .HasDatabaseName("ix_livros_categoria_busca");
+
                     b.HasIndex("Isbn")
                         .IsUnique()
                         .HasDatabaseName("ix_livros_isbn_unico")
                         .HasFilter("excluido = false");
+
+                    b.HasIndex("TituloBusca")
+                        .HasDatabaseName("ix_livros_titulo_busca");
 
                     b.ToTable("livros", null, t =>
                         {

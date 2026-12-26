@@ -1,0 +1,17 @@
+@model LivroDetalhesDto
+@{
+    ViewData["Title"] = "Excluir livro";
+}
+
+<section class="cartao cartao-largo">
+    <h1>Excluir livro</h1>
+    <p>
+        Confirma a exclusão de <strong>@Model.Titulo</strong> (@Model.Autor)
+        do catálogo? O livro deixa de aparecer nas buscas. Livros com
+        empréstimo ativo não podem ser excluídos.
+    </p>
+    <form asp-action="Excluir" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="botao botao-perigo botao-largo">Excluir do catálogo</button>
+    </form>
+    <p><a asp-action="Detalhes" asp-route-id="@Model.Id">Cancelar e voltar</a></p>
+</section>

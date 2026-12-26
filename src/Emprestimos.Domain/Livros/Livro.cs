@@ -23,6 +23,9 @@ public sealed class Livro
         Titulo = string.Empty;
         Autor = string.Empty;
         Categoria = string.Empty;
+        TituloBusca = string.Empty;
+        AutorBusca = string.Empty;
+        CategoriaBusca = string.Empty;
     }
 
     private Livro(
@@ -39,6 +42,7 @@ public sealed class Livro
         QuantidadeDisponivel = quantidadeTotal;
         CriadoEm = agora;
         AtualizadoEm = agora;
+        AtualizarTextosDeBusca();
     }
 
     public Guid Id { get; private set; }
@@ -47,6 +51,15 @@ public sealed class Livro
     public Isbn Isbn { get; private set; }
     public int AnoPublicacao { get; private set; }
     public string Categoria { get; private set; }
+
+    /// <summary>Título normalizado (minúsculas, sem acentos) para a busca do catálogo.</summary>
+    public string TituloBusca { get; private set; } = string.Empty;
+
+    /// <summary>Autor normalizado (minúsculas, sem acentos) para a busca do catálogo.</summary>
+    public string AutorBusca { get; private set; } = string.Empty;
+
+    /// <summary>Categoria normalizada, para filtro sem diferenciar acento/caixa.</summary>
+    public string CategoriaBusca { get; private set; } = string.Empty;
     public int QuantidadeTotal { get; private set; }
     public int QuantidadeDisponivel { get; private set; }
     public bool Excluido { get; private set; }
@@ -86,6 +99,7 @@ public sealed class Livro
         AnoPublicacao = ValidarAnoPublicacao(anoPublicacao, agora);
         Categoria = Validacao.TextoObrigatorio(categoria, "categoria", CategoriaTamanhoMaximo);
         AtualizadoEm = agora;
+        AtualizarTextosDeBusca();
     }
 
     /// <summary>
@@ -145,6 +159,13 @@ public sealed class Livro
 
         Excluido = true;
         AtualizadoEm = agora;
+    }
+
+    private void AtualizarTextosDeBusca()
+    {
+        TituloBusca = TextoBusca.Normalizar(Titulo);
+        AutorBusca = TextoBusca.Normalizar(Autor);
+        CategoriaBusca = TextoBusca.Normalizar(Categoria);
     }
 
     private void GarantirNaoExcluido()

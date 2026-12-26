@@ -1,4 +1,5 @@
 using Emprestimos.Application.Abstracoes;
+using Emprestimos.Application.Livros;
 using Emprestimos.Domain.Emprestimos;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,6 +34,35 @@ public sealed class EmprestimoRepository(EmprestimosDbContext context) : IEmpres
         Guid livroId, CancellationToken cancellationToken = default) =>
         context.Emprestimos.AnyAsync(
             e => e.LivroId == livroId && e.Status == StatusEmprestimo.Ativo, cancellationToken);
+
+    public async Task<IReadOnlyList<HistoricoEmprestimoDto>> ListarHistoricoDoLivroAsync(
+        Guid livroId, DateTime agora, CancellationToken cancellationToken = default)
+    {
+        var historico = await context.Emprestimos
+            .AsNoTracking()
+            .Where(e => e.LivroId == livroId)
+            .OrderByDescending(e => e.DataEmprestimo)
+            .Select(e => new
+            {
+                e.DataEmprestimo,
+                e.DataPrevistaDevolucao,
+                e.DataDevolucao,
+                e.Status,
+                LeitorNome = context.Users
+                    .Where(u => u.Id == e.LeitorId)
+                    .Select(u => u.Nome + " " + u.Sobrenome)
+                    .FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+
+        return historico.Select(e => new HistoricoEmprestimoDto(
+            (e.LeitorNome ?? "Leitor removido").Trim(),
+            e.DataEmprestimo,
+            e.DataPrevistaDevolucao,
+            e.DataDevolucao,
+            e.Status == StatusEmprestimo.Ativo,
+            e.Status == StatusEmprestimo.Ativo && e.DataPrevistaDevolucao < agora)).ToList();
+    }
 
     public void Adicionar(Emprestimo emprestimo) => context.Emprestimos.Add(emprestimo);
 }

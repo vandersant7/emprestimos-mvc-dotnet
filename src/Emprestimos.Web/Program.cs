@@ -1,3 +1,4 @@
+using Emprestimos.Application;
 using Emprestimos.Application.Abstracoes;
 using Emprestimos.Infrastructure;
 using Emprestimos.Infrastructure.Identidade;
@@ -19,6 +20,7 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
         "Connection string 'DefaultConnection' não configurada. " +
         "Defina em appsettings.Development.json ou na variável de ambiente " +
         "ConnectionStrings__DefaultConnection.");
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.Configure<SeedDemoOptions>(
     builder.Configuration.GetSection(SeedDemoOptions.Secao));

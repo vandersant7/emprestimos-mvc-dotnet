@@ -1,0 +1,13 @@
+@model LivroFormularioViewModel
+@{
+    ViewData["Title"] = "Novo livro";
+}
+
+<section class="cartao cartao-largo">
+    <h1>Novo livro</h1>
+    <form asp-action="Criar" method="post">
+        <partial name="_Formulario" model="Model" />
+        <button type="submit" class="botao botao-largo">Cadastrar livro</button>
+    </form>
+    <p><a asp-action="Index">Voltar ao catálogo</a></p>
+</section>
