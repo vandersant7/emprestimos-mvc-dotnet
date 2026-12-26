@@ -1,0 +1,13 @@
+@model AreaUsuarioViewModel
+@{
+    ViewData["Title"] = "Minha área";
+}
+
+<section>
+    <h1>Minha área</h1>
+    <p>Olá, @Model.Nome. Papel: @string.Join(", ", Model.Papeis).</p>
+    <p class="texto-apoio">
+        Área provisória da Etapa 2 (autorização). Seus empréstimos e o
+        histórico entram nas próximas etapas.
+    </p>
+</section>

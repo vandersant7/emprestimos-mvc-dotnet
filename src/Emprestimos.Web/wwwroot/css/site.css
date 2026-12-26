@@ -48,3 +48,151 @@ body {
     color: #5b6672;
     font-size: 0.875rem;
 }
+
+.topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+.navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.navegacao a {
+    color: var(--cor-texto);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.navegacao a:hover,
+.navegacao a:focus-visible {
+    text-decoration: underline;
+}
+
+.usuario {
+    color: #5b6672;
+    font-size: 0.9rem;
+}
+
+.papel {
+    border: 1px solid #c9d8d0;
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    color: var(--cor-destaque);
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.form-sair {
+    margin: 0;
+}
+
+.botao {
+    display: inline-block;
+    border: 1px solid var(--cor-destaque);
+    border-radius: 0.5rem;
+    background: var(--cor-destaque);
+    color: #fff;
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.botao:hover,
+.botao:focus-visible {
+    filter: brightness(1.08);
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--cor-destaque);
+}
+
+.botao-largo {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.cartao {
+    width: min(28rem, 100%);
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #e3ddd0;
+    border-radius: 0.75rem;
+    padding: 1.75rem;
+}
+
+.cartao h1 {
+    margin-top: 0;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    font-weight: 600;
+}
+
+.campo input {
+    font: inherit;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #b9c2cc;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--cor-texto);
+}
+
+.campo input:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 1px;
+}
+
+.campo-marcacao {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.erro-validacao {
+    color: #a31621;
+    font-size: 0.875rem;
+}
+
+.texto-apoio {
+    color: #5b6672;
+    font-size: 0.9rem;
+}
+
+.alerta {
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.alerta-sucesso {
+    background: #e2f2e8;
+    border: 1px solid #9fd3ae;
+    color: #14532d;
+}
+
+.alerta-erro {
+    background: #fdecec;
+    border: 1px solid #f3b3b3;
+    color: #7f1d1d;
+}
+
+.alerta:empty {
+    display: none;
+}

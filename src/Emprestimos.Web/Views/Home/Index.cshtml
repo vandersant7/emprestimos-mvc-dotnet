@@ -8,4 +8,15 @@
         Catálogo, empréstimos com prazo e renovação, devoluções e histórico —
         em um só lugar.
     </p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p><a class="botao" asp-controller="MinhaArea" asp-action="Index">Ir para minha área</a></p>
+    }
+    else
+    {
+        <p>
+            <a class="botao" asp-controller="Conta" asp-action="Registrar">Criar conta</a>
+            <a class="botao botao-secundario" asp-controller="Conta" asp-action="Entrar">Entrar</a>
+        </p>
+    }
 </section>

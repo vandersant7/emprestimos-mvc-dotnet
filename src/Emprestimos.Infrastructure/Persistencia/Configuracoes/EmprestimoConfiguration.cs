@@ -1,4 +1,5 @@
 using Emprestimos.Domain.Emprestimos;
+using Emprestimos.Infrastructure.Identidade;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -31,6 +32,13 @@ public sealed class EmprestimoConfiguration : IEntityTypeConfiguration<Emprestim
             .HasColumnName("renovacoes_utilizadas").IsRequired();
         builder.Property(e => e.Status).HasColumnName("status").HasMaxLength(20).IsRequired()
             .HasConversion<string>();
+
+        // LeitorId referencia o usuário Identity; o Domain não conhece o Identity.
+        builder.HasOne<UsuarioAplicacao>()
+            .WithMany()
+            .HasForeignKey(e => e.LeitorId)
+            .HasConstraintName("fk_emprestimos_leitor")
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => new { e.LeitorId, e.Status })
             .HasDatabaseName("ix_emprestimos_leitor_status");

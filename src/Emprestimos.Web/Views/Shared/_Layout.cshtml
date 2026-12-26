@@ -9,8 +9,38 @@
 <body>
     <header class="topo">
         <a class="marca" asp-controller="Home" asp-action="Index">Empréstimos de Livros</a>
+        <nav class="navegacao" aria-label="Principal">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="MinhaArea" asp-action="Index">Minha área</a>
+                @if (User.IsInRole(Papeis.Admin))
+                {
+                    <a asp-controller="Admin" asp-action="Index">Admin</a>
+                }
+                <span class="usuario">
+                    @(User.FindFirst("nome_completo")?.Value ?? User.Identity.Name)
+                    <span class="papel">@(User.IsInRole(Papeis.Admin) ? Papeis.Admin : Papeis.Leitor)</span>
+                </span>
+                <form asp-controller="Conta" asp-action="Sair" method="post" class="form-sair">
+                    <button type="submit" class="botao botao-secundario">Sair</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Conta" asp-action="Entrar">Entrar</a>
+                <a class="botao" asp-controller="Conta" asp-action="Registrar">Cadastrar</a>
+            }
+        </nav>
     </header>
     <main class="conteudo">
+        @if (TempData["Sucesso"] is string sucesso)
+        {
+            <p class="alerta alerta-sucesso" role="status">@sucesso</p>
+        }
+        @if (TempData["Erro"] is string erro)
+        {
+            <p class="alerta alerta-erro" role="alert">@erro</p>
+        }
         @RenderBody()
     </main>
     <footer class="rodape">

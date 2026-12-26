@@ -1,0 +1,46 @@
+@model RegistrarViewModel
+@{
+    ViewData["Title"] = "Criar conta";
+}
+
+<section class="cartao">
+    <h1>Criar conta</h1>
+    <p class="texto-apoio">Cadastre-se como leitor para acompanhar seus empréstimos.</p>
+
+    <form asp-controller="Conta" asp-action="Registrar" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-erro" role="alert"></div>
+
+        <div class="campo">
+            <label asp-for="Nome"></label>
+            <input asp-for="Nome" autocomplete="given-name" />
+            <span asp-validation-for="Nome" class="erro-validacao"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Sobrenome"></label>
+            <input asp-for="Sobrenome" autocomplete="family-name" />
+            <span asp-validation-for="Sobrenome" class="erro-validacao"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="email" />
+            <span asp-validation-for="Email" class="erro-validacao"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Senha"></label>
+            <input asp-for="Senha" type="password" autocomplete="new-password" />
+            <span class="texto-apoio">Mínimo de 8 caracteres, com letra minúscula e número.</span>
+            <span asp-validation-for="Senha" class="erro-validacao"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="ConfirmarSenha"></label>
+            <input asp-for="ConfirmarSenha" type="password" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmarSenha" class="erro-validacao"></span>
+        </div>
+
+        <button type="submit" class="botao botao-largo">Cadastrar</button>
+    </form>
+
+    <p class="texto-apoio">
+        Já tem conta? <a asp-controller="Conta" asp-action="Entrar">Entrar</a>
+    </p>
+</section>
