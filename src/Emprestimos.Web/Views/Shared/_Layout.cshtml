@@ -1,0 +1,61 @@
+@{
+    string controladorAtual = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string? AriaAtual(string controlador) =>
+        string.Equals(controladorAtual, controlador, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Empréstimos de Livros</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+        <a class="marca" asp-controller="Home" asp-action="Index">Empréstimos de Livros</a>
+        <nav class="navegacao" aria-label="Principal">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Livros" asp-action="Index" aria-current="@AriaAtual("Livros")">Catálogo</a>
+                <a asp-controller="Emprestimos" asp-action="Index" aria-current="@AriaAtual("Emprestimos")">Meus empréstimos</a>
+                <a asp-controller="MinhaArea" asp-action="Index" aria-current="@AriaAtual("MinhaArea")">Minha área</a>
+                @if (User.IsInRole(Papeis.Admin))
+                {
+                    <a asp-controller="Admin" asp-action="Index" aria-current="@AriaAtual("Admin")">Admin</a>
+                }
+                <span class="usuario">
+                    @(User.FindFirst("nome_completo")?.Value ?? User.Identity.Name)
+                    <span class="papel">@(User.IsInRole(Papeis.Admin) ? Papeis.Admin : Papeis.Leitor)</span>
+                </span>
+                <form asp-controller="Conta" asp-action="Sair" method="post" class="form-sair">
+                    <button type="submit" class="botao botao-secundario">Sair</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Conta" asp-action="Entrar">Entrar</a>
+                <a class="botao" asp-controller="Conta" asp-action="Registrar">Cadastrar</a>
+            }
+        </nav>
+    </header>
+    <main class="conteudo" id="conteudo">
+        @if (TempData["Sucesso"] is string sucesso)
+        {
+            <p class="alerta alerta-sucesso" role="status">@sucesso</p>
+        }
+        @if (TempData["Erro"] is string erro)
+        {
+            <p class="alerta alerta-erro" role="alert">@erro</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="rodape">
+        <p>Sistema de gestão de empréstimos de livros</p>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

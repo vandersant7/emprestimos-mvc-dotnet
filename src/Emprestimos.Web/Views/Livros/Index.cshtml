@@ -1,0 +1,129 @@
+@model CatalogoViewModel
+@{
+    ViewData["Title"] = "Catálogo de livros";
+    var pagina = Model.Catalogo.Pagina;
+}
+
+<section>
+    <div class="cabecalho-pagina">
+        <h1>Catálogo de livros</h1>
+        @if (Model.EhAdmin)
+        {
+            <a class="botao" asp-action="Criar">Novo livro</a>
+        }
+    </div>
+
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="termo">Buscar por título, autor ou ISBN</label>
+            <input id="termo" name="termo" type="search" value="@Model.Termo"
+                   placeholder="Ex.: casmurro, Machado, 9788535902778" />
+        </div>
+        <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (string categoria in Model.Catalogo.Categorias)
+                {
+                    <option value="@categoria" selected="@(Model.Categoria == categoria)">@categoria</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="disponibilidade">Disponibilidade</label>
+            <select id="disponibilidade" name="disponibilidade">
+                <option value="Todos" selected="@(Model.Disponibilidade == FiltroDisponibilidade.Todos)">Todos</option>
+                <option value="Disponiveis" selected="@(Model.Disponibilidade == FiltroDisponibilidade.Disponiveis)">Disponíveis</option>
+                <option value="Indisponiveis" selected="@(Model.Disponibilidade == FiltroDisponibilidade.Indisponiveis)">Indisponíveis</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="ordenacao">Ordenar por</label>
+            <select id="ordenacao" name="ordenacao">
+                <option value="Titulo" selected="@(Model.Ordenacao == OrdenacaoCatalogo.Titulo)">Título</option>
+                <option value="Autor" selected="@(Model.Ordenacao == OrdenacaoCatalogo.Autor)">Autor</option>
+                <option value="AnoPublicacao" selected="@(Model.Ordenacao == OrdenacaoCatalogo.AnoPublicacao)">Ano (mais recentes)</option>
+            </select>
+        </div>
+        <button type="submit" class="botao">Filtrar</button>
+        <a class="botao botao-secundario" asp-action="Index">Limpar</a>
+    </form>
+
+    @if (pagina.TotalItens == 0)
+    {
+        <p class="estado-vazio">Nenhum livro encontrado com esses critérios.</p>
+    }
+    else
+    {
+        <p class="texto-apoio">@pagina.TotalItens livro(s) encontrado(s).</p>
+        <div class="tabela-rolavel">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Autor</th>
+                        <th scope="col" class="col-opcional">Categoria</th>
+                        <th scope="col" class="col-opcional">Ano</th>
+                        <th scope="col" class="col-opcional">Exemplares</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col"><span class="somente-leitor-tela">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (LivroResumoDto livro in pagina.Itens)
+                    {
+                        <tr>
+                            <td><a asp-action="Detalhes" asp-route-id="@livro.Id">@livro.Titulo</a></td>
+                            <td>@livro.Autor</td>
+                            <td class="col-opcional">@livro.Categoria</td>
+                            <td class="col-opcional">@livro.AnoPublicacao</td>
+                            <td class="col-opcional">@livro.QuantidadeDisponivel de @livro.QuantidadeTotal</td>
+                            <td>
+                                @if (livro.Disponivel)
+                                {
+                                    <span class="selo selo-disponivel">Disponível</span>
+                                }
+                                else
+                                {
+                                    <span class="selo selo-indisponivel">Indisponível</span>
+                                }
+                            </td>
+                            <td class="acoes">
+                                <a asp-action="Detalhes" asp-route-id="@livro.Id">Detalhes</a>
+                                @if (livro.Disponivel)
+                                {
+                                    <a asp-controller="Emprestimos" asp-action="Emprestar"
+                                       asp-route-livroId="@livro.Id">Emprestar</a>
+                                }
+                                @if (Model.EhAdmin)
+                                {
+                                    <a asp-action="Editar" asp-route-id="@livro.Id">Editar</a>
+                                    <a asp-action="Excluir" asp-route-id="@livro.Id">Excluir</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (pagina.TotalPaginas > 1)
+        {
+            <nav class="paginacao" aria-label="Páginas do catálogo">
+                @if (pagina.TemPaginaAnterior)
+                {
+                    <a asp-action="Index" asp-route-termo="@Model.Termo" asp-route-categoria="@Model.Categoria"
+                       asp-route-disponibilidade="@Model.Disponibilidade" asp-route-ordenacao="@Model.Ordenacao"
+                       asp-route-pagina="@(pagina.Pagina - 1)">Anterior</a>
+                }
+                <span>Página @pagina.Pagina de @pagina.TotalPaginas</span>
+                @if (pagina.TemProximaPagina)
+                {
+                    <a asp-action="Index" asp-route-termo="@Model.Termo" asp-route-categoria="@Model.Categoria"
+                       asp-route-disponibilidade="@Model.Disponibilidade" asp-route-ordenacao="@Model.Ordenacao"
+                       asp-route-pagina="@(pagina.Pagina + 1)">Próxima</a>
+                }
+            </nav>
+        }
+    }
+</section>

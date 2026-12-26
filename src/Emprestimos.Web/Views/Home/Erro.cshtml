@@ -1,0 +1,11 @@
+@model ErroViewModel
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<h1>Algo deu errado</h1>
+<p>Ocorreu um erro inesperado. Tente novamente em instantes.</p>
+@if (Model.MostrarRequestId)
+{
+    <p><small>Código da requisição: @Model.RequestId</small></p>
+}

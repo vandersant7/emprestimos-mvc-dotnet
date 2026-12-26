@@ -1,0 +1,32 @@
+# Versionamento e metadados
+.git
+.gitignore
+.github
+.vs
+.vscode
+.idea
+
+# Build local (a imagem compila do zero)
+**/bin
+**/obj
+artifacts
+TestResults
+*.user
+*.suo
+
+# Testes não entram na imagem da aplicação
+tests
+
+# Ambiente e segredos locais
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+
+# Documentação e arquivos de orquestração
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore

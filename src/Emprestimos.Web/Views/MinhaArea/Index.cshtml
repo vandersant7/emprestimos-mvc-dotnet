@@ -1,0 +1,70 @@
+@model MinhaAreaViewModel
+@{
+    ViewData["Title"] = "Minha área";
+    ResumoLeitorDto resumo = Model.Resumo;
+}
+
+<section>
+    <h1>Minha área</h1>
+    <p class="texto-apoio">Olá, @Model.Nome. Aqui está o resumo dos seus empréstimos.</p>
+
+    @if (resumo.PossuiAtraso)
+    {
+        <p class="alerta alerta-erro" role="alert">
+            Você tem @resumo.EmprestimosAtrasados empréstimo(s) atrasado(s).
+            Devolva o livro para poder pegar outro.
+            <a asp-controller="Emprestimos" asp-action="Index">Ver meus empréstimos</a>
+        </p>
+    }
+
+    <div class="indicadores" role="list" aria-label="Resumo dos meus empréstimos">
+        <a class="cartao-indicador" role="listitem" asp-controller="Emprestimos" asp-action="Index">
+            <span class="indicador-numero">@resumo.EmprestimosAtivos</span>
+            <span class="indicador-rotulo">Empréstimos ativos</span>
+        </a>
+        <a class="cartao-indicador @(resumo.PossuiAtraso ? "cartao-indicador-alerta" : "")"
+           role="listitem" asp-controller="Emprestimos" asp-action="Index">
+            <span class="indicador-numero">@resumo.EmprestimosAtrasados</span>
+            <span class="indicador-rotulo">Atrasados</span>
+        </a>
+        <a class="cartao-indicador" role="listitem" asp-controller="Emprestimos" asp-action="Index">
+            <span class="indicador-numero">@resumo.LivrosDevolvidos</span>
+            <span class="indicador-rotulo">Livros devolvidos</span>
+        </a>
+    </div>
+
+    @if (resumo.ProximoVencimento is { } proximo)
+    {
+        <section class="painel-lista painel-destaque" aria-labelledby="titulo-proximo-vencimento">
+            <h2 id="titulo-proximo-vencimento">Próximo vencimento</h2>
+            <p>
+                <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@proximo.LivroId">@proximo.LivroTitulo</a>
+                <span class="texto-apoio">— @proximo.LivroAutor</span><br />
+                Devolução prevista para <strong>@FormatoData.Dia(proximo.DataPrevistaDevolucao)</strong>
+                <span class="selo @(proximo.DiasRestantes <= 3 ? "selo-alerta" : "selo-disponivel")">
+                    @(proximo.DiasRestantes == 0 ? "Vence hoje" : $"Faltam {proximo.DiasRestantes} dia(s)")
+                </span>
+            </p>
+            @if (proximo.PodeRenovar)
+            {
+                <p>
+                    <a class="botao botao-secundario" asp-controller="Emprestimos"
+                       asp-action="Renovar" asp-route-id="@proximo.Id">Renovar por mais 14 dias</a>
+                </p>
+            }
+        </section>
+    }
+    else if (resumo.EmprestimosAtivos == 0)
+    {
+        <p class="estado-vazio">Nenhum empréstimo ativo. Explore o catálogo e pegue um livro.</p>
+    }
+
+    <p class="acoes-pagina">
+        <a class="botao" asp-controller="Livros" asp-action="Index">Ver catálogo</a>
+        <a class="botao botao-secundario" asp-controller="Emprestimos" asp-action="Index">Meus empréstimos</a>
+        @if (Model.EhAdmin)
+        {
+            <a class="botao botao-secundario" asp-controller="Admin" asp-action="Index">Painel do administrador</a>
+        }
+    </p>
+</section>

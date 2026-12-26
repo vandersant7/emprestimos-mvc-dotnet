@@ -1,0 +1,48 @@
+@model EmprestarViewModel
+@{
+    ViewData["Title"] = "Emprestar livro";
+}
+
+<section class="cartao cartao-largo">
+    <h1>Emprestar livro</h1>
+    <dl class="detalhes">
+        <dt>Título</dt><dd>@Model.Livro.Titulo</dd>
+        <dt>Autor</dt><dd>@Model.Livro.Autor</dd>
+        <dt>Exemplares</dt>
+        <dd>@Model.Livro.QuantidadeDisponivel disponível(is) de @Model.Livro.QuantidadeTotal</dd>
+        <dt>Prazo</dt><dd>14 dias, com 1 renovação possível</dd>
+    </dl>
+
+    <form asp-action="Emprestar" asp-route-livroId="@Model.Livro.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-erro" role="alert"></div>
+
+        @if (Model.EhAdmin)
+        {
+            <div class="campo">
+                <label asp-for="LeitorId">Emprestar para</label>
+                <select asp-for="LeitorId">
+                    <option value="">Para mim (administrador)</option>
+                    @foreach (LeitorOpcaoDto leitor in Model.Leitores)
+                    {
+                        <option value="@leitor.Id">@leitor.Nome (@leitor.Email)</option>
+                    }
+                </select>
+            </div>
+        }
+
+        @if (Model.Livro.QuantidadeDisponivel == 0)
+        {
+            <p class="alerta alerta-erro" role="alert">
+                Não há exemplares disponíveis no momento.
+            </p>
+        }
+
+        <p class="acoes-pagina">
+            <button type="submit" class="botao" disabled="@(Model.Livro.QuantidadeDisponivel == 0)">
+                Confirmar empréstimo
+            </button>
+            <a class="botao botao-secundario" asp-controller="Livros" asp-action="Detalhes"
+               asp-route-id="@Model.Livro.Id">Voltar</a>
+        </p>
+    </form>
+</section>

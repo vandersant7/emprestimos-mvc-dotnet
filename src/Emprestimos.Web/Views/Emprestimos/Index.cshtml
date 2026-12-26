@@ -1,0 +1,40 @@
+@model MeusEmprestimosViewModel
+@{
+    ViewData["Title"] = "Meus empréstimos";
+}
+
+<section>
+    <div class="cabecalho-pagina">
+        <h1>Meus empréstimos</h1>
+        <a class="botao" asp-controller="Livros" asp-action="Index">Ver catálogo</a>
+    </div>
+
+    @if (Model.Emprestimos.PossuiAtraso)
+    {
+        <p class="alerta alerta-erro" role="alert">
+            Você tem empréstimo atrasado. Devolva o livro para poder pegar outro.
+        </p>
+    }
+
+    <h2>Ativos</h2>
+    @if (Model.Emprestimos.Ativos.Count == 0)
+    {
+        <p class="estado-vazio">Nenhum empréstimo ativo. Explore o catálogo e pegue um livro.</p>
+    }
+    else
+    {
+        @await Html.PartialAsync("_TabelaEmprestimos", Model.Emprestimos.Ativos,
+            new ViewDataDictionary(ViewData) { ["EhAdmin"] = User.IsInRole(Papeis.Admin) })
+    }
+
+    <h2>Histórico</h2>
+    @if (Model.Emprestimos.Historico.Count == 0)
+    {
+        <p class="estado-vazio">Nenhum livro devolvido ainda.</p>
+    }
+    else
+    {
+        @await Html.PartialAsync("_TabelaEmprestimos", Model.Emprestimos.Historico,
+            new ViewDataDictionary(ViewData) { ["EhAdmin"] = User.IsInRole(Papeis.Admin) })
+    }
+</section>

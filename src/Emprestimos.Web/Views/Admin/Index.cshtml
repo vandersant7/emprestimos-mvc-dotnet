@@ -1,0 +1,154 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Painel do administrador";
+    IndicadoresDashboard ind = Model.Dashboard.Indicadores;
+}
+
+<section>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1>Painel do administrador</h1>
+            <p class="texto-apoio">Olá, @Model.Nome. Números reais do acervo e dos empréstimos, agora.</p>
+        </div>
+        <p class="acoes-pagina">
+            <a class="botao" asp-controller="Livros" asp-action="Criar">Novo livro</a>
+            <a class="botao botao-secundario" asp-controller="Livros" asp-action="Index">Catálogo</a>
+            <a class="botao botao-secundario" asp-controller="Emprestimos" asp-action="Gerencial">Empréstimos</a>
+        </p>
+    </div>
+
+    <div class="indicadores" role="list" aria-label="Indicadores do sistema">
+        <a class="cartao-indicador" role="listitem" asp-controller="Livros" asp-action="Index">
+            <span class="indicador-numero">@ind.TotalLivros</span>
+            <span class="indicador-rotulo">Livros no catálogo</span>
+        </a>
+        <a class="cartao-indicador" role="listitem" asp-controller="Livros" asp-action="Index"
+           asp-route-disponibilidade="Disponiveis">
+            <span class="indicador-numero">@ind.ExemplaresDisponiveis<span class="indicador-total"> de @ind.TotalExemplares</span></span>
+            <span class="indicador-rotulo">Exemplares disponíveis</span>
+        </a>
+        <a class="cartao-indicador" role="listitem" asp-controller="Emprestimos" asp-action="Gerencial"
+           asp-route-situacao="Ativos">
+            <span class="indicador-numero">@ind.EmprestimosAtivos</span>
+            <span class="indicador-rotulo">Empréstimos ativos</span>
+        </a>
+        <a class="cartao-indicador @(ind.EmprestimosAtrasados > 0 ? "cartao-indicador-alerta" : "")"
+           role="listitem" asp-controller="Emprestimos" asp-action="Gerencial"
+           asp-route-situacao="Atrasados">
+            <span class="indicador-numero">@ind.EmprestimosAtrasados</span>
+            <span class="indicador-rotulo">Atrasados</span>
+        </a>
+        <a class="cartao-indicador" role="listitem" asp-controller="Emprestimos" asp-action="Gerencial"
+           asp-route-situacao="Ativos">
+            <span class="indicador-numero">@ind.VencendoNosProximosDias</span>
+            <span class="indicador-rotulo">Vencendo em até 3 dias</span>
+        </a>
+        <div class="cartao-indicador" role="listitem">
+            <span class="indicador-numero">@ind.TotalLeitores</span>
+            <span class="indicador-rotulo">Leitores cadastrados</span>
+        </div>
+    </div>
+
+    <div class="painel-listas">
+        <section class="painel-lista" aria-labelledby="titulo-atrasados">
+            <div class="cabecalho-pagina">
+                <h2 id="titulo-atrasados">Atrasados</h2>
+                <a asp-controller="Emprestimos" asp-action="Gerencial" asp-route-situacao="Atrasados">Ver todos</a>
+            </div>
+            @if (Model.Dashboard.Atrasados.Count == 0)
+            {
+                <p class="estado-vazio">Nenhum empréstimo atrasado.</p>
+            }
+            else
+            {
+                <ul class="lista-painel">
+                    @foreach (EmprestimoDto item in Model.Dashboard.Atrasados)
+                    {
+                        <li>
+                            <div>
+                                <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@item.LivroId">@item.LivroTitulo</a>
+                                <span class="texto-apoio">com @item.LeitorNome</span>
+                            </div>
+                            <span class="selo selo-indisponivel">Atrasado há @item.DiasDeAtraso dia(s)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="painel-lista" aria-labelledby="titulo-vencimentos">
+            <div class="cabecalho-pagina">
+                <h2 id="titulo-vencimentos">Próximos vencimentos</h2>
+                <a asp-controller="Emprestimos" asp-action="Gerencial" asp-route-situacao="Ativos">Ver ativos</a>
+            </div>
+            @if (Model.Dashboard.ProximosVencimentos.Count == 0)
+            {
+                <p class="estado-vazio">Nada vencendo nos próximos 3 dias.</p>
+            }
+            else
+            {
+                <ul class="lista-painel">
+                    @foreach (EmprestimoDto item in Model.Dashboard.ProximosVencimentos)
+                    {
+                        <li>
+                            <div>
+                                <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@item.LivroId">@item.LivroTitulo</a>
+                                <span class="texto-apoio">com @item.LeitorNome · vence @FormatoData.Dia(item.DataPrevistaDevolucao)</span>
+                            </div>
+                            <span class="selo selo-alerta">@(item.DiasRestantes == 0 ? "Vence hoje" : $"Faltam {item.DiasRestantes} dia(s)")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="painel-lista" aria-labelledby="titulo-devolucoes">
+            <div class="cabecalho-pagina">
+                <h2 id="titulo-devolucoes">Devoluções recentes</h2>
+                <a asp-controller="Emprestimos" asp-action="Gerencial" asp-route-situacao="Devolvidos">Ver devolvidos</a>
+            </div>
+            @if (Model.Dashboard.DevolucoesRecentes.Count == 0)
+            {
+                <p class="estado-vazio">Nenhuma devolução registrada ainda.</p>
+            }
+            else
+            {
+                <ul class="lista-painel">
+                    @foreach (EmprestimoDto item in Model.Dashboard.DevolucoesRecentes)
+                    {
+                        <li>
+                            <div>
+                                <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@item.LivroId">@item.LivroTitulo</a>
+                                <span class="texto-apoio">por @item.LeitorNome</span>
+                            </div>
+                            <span class="selo selo-neutro">Devolvido em @FormatoData.Dia(item.DataDevolucao)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="painel-lista" aria-labelledby="titulo-mais-emprestados">
+            <h2 id="titulo-mais-emprestados">Livros mais emprestados</h2>
+            @if (Model.Dashboard.LivrosMaisEmprestados.Count == 0)
+            {
+                <p class="estado-vazio">Nenhum empréstimo registrado ainda.</p>
+            }
+            else
+            {
+                <ol class="lista-painel">
+                    @foreach (LivroMaisEmprestadoDto item in Model.Dashboard.LivrosMaisEmprestados)
+                    {
+                        <li>
+                            <div>
+                                <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@item.LivroId">@item.Titulo</a>
+                                <span class="texto-apoio">— @item.Autor</span>
+                            </div>
+                            <span class="selo selo-disponivel">@item.TotalEmprestimos empréstimo(s)</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+</section>
