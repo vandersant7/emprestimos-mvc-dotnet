@@ -1,0 +1,23 @@
+# Banco de dados de DESENVOLVIMENTO local.
+# As credenciais abaixo são padrões apenas para desenvolvimento;
+# em qualquer outro ambiente, defina as variáveis no ambiente/.env.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: emprestimos-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-emprestimos}
+      POSTGRES_USER: ${POSTGRES_USER:-emprestimos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emprestimos_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - emprestimos-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-emprestimos} -d $${POSTGRES_DB:-emprestimos}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  emprestimos-postgres-data:

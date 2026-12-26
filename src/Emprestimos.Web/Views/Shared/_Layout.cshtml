@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Empréstimos de Livros</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topo">
+        <a class="marca" asp-controller="Home" asp-action="Index">Empréstimos de Livros</a>
+    </header>
+    <main class="conteudo">
+        @RenderBody()
+    </main>
+    <footer class="rodape">
+        <p>Sistema de gestão de empréstimos de livros</p>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
