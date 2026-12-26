@@ -36,6 +36,8 @@ public sealed class LivroConfiguration : IEntityTypeConfiguration<Livro>
             .HasMaxLength(Livro.AutorTamanhoMaximo).IsRequired();
         builder.Property(l => l.CategoriaBusca).HasColumnName("categoria_busca")
             .HasMaxLength(Livro.CategoriaTamanhoMaximo).IsRequired();
+        builder.Property(l => l.IsbnBusca).HasColumnName("isbn_busca")
+            .HasMaxLength(13).IsRequired();
         builder.Property(l => l.QuantidadeTotal).HasColumnName("quantidade_total").IsRequired();
         builder.Property(l => l.QuantidadeDisponivel).HasColumnName("quantidade_disponivel").IsRequired();
         builder.Property(l => l.Excluido).HasColumnName("excluido").IsRequired();
@@ -55,6 +57,7 @@ public sealed class LivroConfiguration : IEntityTypeConfiguration<Livro>
         builder.HasIndex(l => l.TituloBusca).HasDatabaseName("ix_livros_titulo_busca");
         builder.HasIndex(l => l.AutorBusca).HasDatabaseName("ix_livros_autor_busca");
         builder.HasIndex(l => l.CategoriaBusca).HasDatabaseName("ix_livros_categoria_busca");
+        builder.HasIndex(l => l.IsbnBusca).HasDatabaseName("ix_livros_isbn_busca");
 
         builder.HasMany(l => l.Emprestimos)
             .WithOne()

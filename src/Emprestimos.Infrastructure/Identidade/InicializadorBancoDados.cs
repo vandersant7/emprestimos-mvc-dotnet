@@ -10,10 +10,11 @@ using Microsoft.Extensions.Options;
 namespace Emprestimos.Infrastructure.Identidade;
 
 /// <summary>
-/// Prepara o banco na subida da aplicação, de forma idempotente:
-/// em desenvolvimento aplica as migrations (PostgreSQL) e cria as contas
-/// demo se configuradas; os papéis Admin/Leitor são garantidos sempre,
-/// pois o cadastro depende deles.
+/// Prepara o banco na subida da aplicação, de forma idempotente.
+/// Migrations e seed de demonstração são ligados por configuração
+/// (padrão: só em desenvolvimento; o docker compose de demonstração liga
+/// explicitamente). Os papéis Admin/Leitor são garantidos sempre, pois o
+/// cadastro depende deles.
 /// </summary>
 public sealed class InicializadorBancoDados(
     EmprestimosDbContext contexto,
@@ -22,9 +23,10 @@ public sealed class InicializadorBancoDados(
     IOptions<SeedDemoOptions> seedDemo,
     ILogger<InicializadorBancoDados> logger)
 {
-    public async Task ExecutarAsync(bool desenvolvimento, CancellationToken cancellationToken = default)
+    public async Task ExecutarAsync(
+        bool aplicarMigrations, bool executarSeedDemo, CancellationToken cancellationToken = default)
     {
-        if (desenvolvimento)
+        if (aplicarMigrations)
         {
             if (contexto.Database.ProviderName?.Contains("Npgsql", StringComparison.Ordinal) == true)
             {
@@ -39,13 +41,13 @@ public sealed class InicializadorBancoDados(
 
         await GarantirPapeisAsync();
 
-        if (!desenvolvimento)
+        if (!executarSeedDemo)
         {
             return;
         }
 
-        // Livros de demonstração para o catálogo não nascer vazio em
-        // desenvolvimento; clássicos reais, identificados como seed demo.
+        // Livros de demonstração para o catálogo não nascer vazio na
+        // demonstração; clássicos reais, identificados como seed demo.
         await GarantirLivrosDemoAsync(cancellationToken);
 
         SeedDemoOptions opcoes = seedDemo.Value;
@@ -68,7 +70,7 @@ public sealed class InicializadorBancoDados(
     }
 
     /// <summary>
-    /// Empréstimos de demonstração (somente desenvolvimento) para o leitor
+    /// Empréstimos de demonstração (somente com o seed demo ligado) para o leitor
     /// demo: um dentro do prazo, um perto do vencimento e um atrasado,
     /// para as telas nascerem vivas. Idempotente por livro+leitor e com a
     /// disponibilidade dos livros coerente (a baixa é do próprio domínio).
@@ -113,13 +115,13 @@ public sealed class InicializadorBancoDados(
         {
             await contexto.SaveChangesAsync(cancellationToken);
             logger.LogInformation(
-                "Empréstimos de demonstração inseridos para o leitor demo (desenvolvimento).");
+                "Empréstimos de demonstração inseridos para o leitor demo.");
         }
     }
 
     private async Task GarantirLivrosDemoAsync(CancellationToken cancellationToken)
     {
-        // Seed de demonstração (somente desenvolvimento): clássicos com
+        // Seed de demonstração: clássicos com
         // ISBN válido, inseridos uma única vez (idempotente pelo ISBN).
         (string Titulo, string Autor, string Isbn, int Ano, string Categoria, int Quantidade)[] demo =
         [
@@ -152,7 +154,7 @@ public sealed class InicializadorBancoDados(
         if (adicionou)
         {
             await contexto.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Livros de demonstração inseridos no catálogo (desenvolvimento).");
+            logger.LogInformation("Livros de demonstração inseridos no catálogo.");
         }
     }
 
@@ -198,7 +200,7 @@ public sealed class InicializadorBancoDados(
                 return null;
             }
 
-            logger.LogInformation("Conta demo {Papel} criada para desenvolvimento.", papel);
+            logger.LogInformation("Conta demo {Papel} criada (seed de demonstração).", papel);
         }
 
         if (!await usuarios.IsInRoleAsync(usuario, papel))

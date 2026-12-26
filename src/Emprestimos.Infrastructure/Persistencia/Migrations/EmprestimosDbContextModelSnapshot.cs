@@ -131,6 +131,12 @@ namespace Emprestimos.Infrastructure.Persistencia.Migrations
                         .HasColumnType("character varying(13)")
                         .HasColumnName("isbn");
 
+                    b.Property<string>("IsbnBusca")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)")
+                        .HasColumnName("isbn_busca");
+
                     b.Property<int>("QuantidadeDisponivel")
                         .HasColumnType("integer")
                         .HasColumnName("quantidade_disponivel");
@@ -169,6 +175,9 @@ namespace Emprestimos.Infrastructure.Persistencia.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_livros_isbn_unico")
                         .HasFilter("excluido = false");
+
+                    b.HasIndex("IsbnBusca")
+                        .HasDatabaseName("ix_livros_isbn_busca");
 
                     b.HasIndex("TituloBusca")
                         .HasDatabaseName("ix_livros_titulo_busca");

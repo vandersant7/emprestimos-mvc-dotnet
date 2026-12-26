@@ -2,9 +2,36 @@ using Emprestimos.Application;
 using Emprestimos.Application.Abstracoes;
 using Emprestimos.Infrastructure;
 using Emprestimos.Infrastructure.Identidade;
+using Emprestimos.Infrastructure.Persistencia;
 using Emprestimos.Web.Seguranca;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+// Modo healthcheck do contêiner: `dotnet Emprestimos.Web.dll --healthcheck`
+// consulta o /health local e sai com 0 (saudável) ou 1, sem subir a aplicação.
+// Evita instalar curl/wget na imagem de runtime só para o HEALTHCHECK.
+if (args.Contains("--healthcheck"))
+{
+    string url = Environment.GetEnvironmentVariable("HEALTHCHECK_URL")
+        ?? "http://127.0.0.1:8080/health";
+    try
+    {
+        // Sem proxy: é sempre o endereço local do próprio contêiner.
+        using HttpClient cliente = new(new HttpClientHandler { UseProxy = false })
+        {
+            Timeout = TimeSpan.FromSeconds(5),
+        };
+        using HttpResponseMessage resposta = await cliente.GetAsync(url);
+        return resposta.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"healthcheck falhou: {ex.Message}");
+        return 1;
+    }
+}
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +52,17 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.Configure<SeedDemoOptions>(
     builder.Configuration.GetSection(SeedDemoOptions.Secao));
 
+// Chaves de Data Protection persistidas quando um caminho é configurado
+// (no docker compose, um volume): sem isso, reiniciar o contêiner
+// invalidaria os cookies de login emitidos antes.
+string? caminhoChaves = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(caminhoChaves))
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(caminhoChaves))
+        .SetApplicationName("Emprestimos");
+}
+
 // Políticas de autorização reutilizáveis pelas próximas etapas.
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(PoliticasAutorizacao.SomenteAdmin,
@@ -33,6 +71,11 @@ builder.Services.AddAuthorizationBuilder()
         politica => politica.RequireRole(Papeis.Leitor, Papeis.Admin));
 
 bool desenvolvimento = builder.Environment.IsDevelopment();
+// Por padrão o cookie só trafega em HTTPS fora de desenvolvimento. A
+// demonstração local via docker compose (http em localhost) desliga isso
+// explicitamente com Cookie__ExigirHttps=false; produção real mantém true.
+bool exigirHttpsNoCookie =
+    builder.Configuration.GetValue<bool?>("Cookie:ExigirHttps") ?? !desenvolvimento;
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Conta/Entrar";
@@ -41,24 +84,32 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "Emprestimos.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    // Em desenvolvimento (http local) o cookie acompanha o esquema;
-    // fora dele, só trafega em HTTPS.
-    options.Cookie.SecurePolicy = desenvolvimento
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = exigirHttpsNoCookie
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
 });
 
 WebApplication app = builder.Build();
 
-// Migrations (desenvolvimento), papéis e contas demo configuradas.
+// Inicialização do banco: papéis sempre; migrations e seed de demonstração
+// ligados por padrão só em desenvolvimento. O docker compose de demonstração
+// liga os dois explicitamente (Inicializacao__AplicarMigrations e
+// Inicializacao__SeedDemo); em produção real, migrations são aplicadas no
+// deploy e o seed demo nunca roda.
 if (builder.Configuration.GetValue("Inicializacao:Executar", true))
 {
+    bool aplicarMigrations =
+        builder.Configuration.GetValue<bool?>("Inicializacao:AplicarMigrations")
+        ?? desenvolvimento;
+    bool seedDemo =
+        builder.Configuration.GetValue<bool?>("Inicializacao:SeedDemo")
+        ?? desenvolvimento;
     using IServiceScope escopo = app.Services.CreateScope();
     InicializadorBancoDados inicializador =
         escopo.ServiceProvider.GetRequiredService<InicializadorBancoDados>();
-    await inicializador.ExecutarAsync(desenvolvimento);
+    await inicializador.ExecutarAsync(aplicarMigrations, seedDemo);
 }
 
 if (!desenvolvimento)
@@ -85,6 +136,24 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Saúde da aplicação para orquestradores/compose: só diz ok ou não,
+// sem detalhe de banco, versão ou configuração.
+app.MapGet("/health", async (EmprestimosDbContext contexto, CancellationToken cancellationToken) =>
+    {
+        try
+        {
+            bool bancoAcessivel = await contexto.Database.CanConnectAsync(cancellationToken);
+            return bancoAcessivel
+                ? Results.Text("ok")
+                : Results.Text("indisponivel", statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+        catch (Exception)
+        {
+            return Results.Text("indisponivel", statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+    })
+    .AllowAnonymous();
+
 app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
@@ -92,6 +161,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+return 0;
 
 // Visível para os testes de integração (WebApplicationFactory).
 public partial class Program

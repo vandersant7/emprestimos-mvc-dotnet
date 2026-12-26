@@ -1,16 +1,74 @@
-# Banco de dados de DESENVOLVIMENTO local.
-# As credenciais abaixo são padrões apenas para desenvolvimento;
-# em qualquer outro ambiente, defina as variáveis no ambiente/.env.
+# Demonstração local completa: aplicação + PostgreSQL.
+#
+#   docker compose up --build
+#   http://localhost:8080
+#
+# Contas de demonstração (criadas pelo seed, só nesta demonstração):
+#   admin@emprestimos.local  / AdminDemo1   (papel Admin)
+#   leitor@emprestimos.local / LeitorDemo1  (papel Leitor)
+#
+# ATENÇÃO: os valores padrão abaixo são de DEMONSTRAÇÃO LOCAL, para rodar
+# com um comando. Não são credenciais de produção: para qualquer uso além
+# da sua máquina, defina as variáveis no ambiente ou num arquivo .env
+# (veja .env.example) com senhas próprias, sirva atrás de HTTPS e volte
+# Cookie__ExigirHttps para true.
+name: emprestimos
+
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: emprestimos-web:local
+    container_name: emprestimos-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Production de verdade (sem página de erro de desenvolvimento);
+      # migrations e seed demo são ligados explicitamente abaixo, só
+      # para esta demonstração subir utilizável com um comando.
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;Port=5432;Database=${POSTGRES_DB:-emprestimos};
+        Username=${POSTGRES_USER:-emprestimos};
+        Password=${POSTGRES_PASSWORD:-emprestimos}
+      Inicializacao__AplicarMigrations: "true"
+      Inicializacao__SeedDemo: "true"
+      # Senhas demo: padrão apenas para a demonstração local.
+      SeedDemo__AdminSenha: ${SEED_ADMIN_SENHA:-AdminDemo1}
+      SeedDemo__LeitorSenha: ${SEED_LEITOR_SENHA:-LeitorDemo1}
+      # Demonstração local é http://localhost; sem isto o cookie de login
+      # (Secure) não voltaria. Atrás de HTTPS, remova/ponha true.
+      Cookie__ExigirHttps: "false"
+      AllowedHosts: ${ALLOWED_HOSTS:-localhost;127.0.0.1}
+    ports:
+      # Só na máquina local por padrão; APP_BIND=0.0.0.0 expõe na rede.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    volumes:
+      # Chaves de Data Protection: sem persistir, reiniciar o contêiner
+      # deslogaria todo mundo.
+      - emprestimos-app-keys:/app/keys
+    healthcheck:
+      test: ["CMD", "dotnet", "Emprestimos.Web.dll", "--healthcheck"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
   postgres:
     image: postgres:17-alpine
     container_name: emprestimos-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-emprestimos}
       POSTGRES_USER: ${POSTGRES_USER:-emprestimos}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emprestimos_dev}
+      # Padrão apenas para desenvolvimento/demonstração local.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emprestimos}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Publicado só para ferramentas locais (psql, DBeaver etc.).
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - emprestimos-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -21,3 +79,4 @@ services:
 
 volumes:
   emprestimos-postgres-data:
+  emprestimos-app-keys:

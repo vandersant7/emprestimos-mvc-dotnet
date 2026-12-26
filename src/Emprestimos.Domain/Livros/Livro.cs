@@ -26,6 +26,7 @@ public sealed class Livro
         TituloBusca = string.Empty;
         AutorBusca = string.Empty;
         CategoriaBusca = string.Empty;
+        IsbnBusca = string.Empty;
     }
 
     private Livro(
@@ -60,6 +61,13 @@ public sealed class Livro
 
     /// <summary>Categoria normalizada, para filtro sem diferenciar acento/caixa.</summary>
     public string CategoriaBusca { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// ISBN como texto pesquisável. Duplica a coluna do ISBN porque acessar
+    /// Isbn.Valor numa consulta não traduz para SQL (value object com
+    /// conversão); esta coluna simples traduz, como as demais *_busca.
+    /// </summary>
+    public string IsbnBusca { get; private set; } = string.Empty;
     public int QuantidadeTotal { get; private set; }
     public int QuantidadeDisponivel { get; private set; }
     public bool Excluido { get; private set; }
@@ -166,6 +174,7 @@ public sealed class Livro
         TituloBusca = TextoBusca.Normalizar(Titulo);
         AutorBusca = TextoBusca.Normalizar(Autor);
         CategoriaBusca = TextoBusca.Normalizar(Categoria);
+        IsbnBusca = Isbn.Valor;
     }
 
     private void GarantirNaoExcluido()

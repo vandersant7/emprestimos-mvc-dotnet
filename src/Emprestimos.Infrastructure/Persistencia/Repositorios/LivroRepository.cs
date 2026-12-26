@@ -31,10 +31,13 @@ public sealed class LivroRepository(EmprestimosDbContext context) : ILivroReposi
         {
             string termoIsbn = termo.Replace("-", string.Empty, StringComparison.Ordinal)
                                     .Replace(" ", string.Empty, StringComparison.Ordinal);
+            // IsbnBusca (texto simples) em vez de Isbn.Valor: o value
+            // object com conversão não traduz para SQL no PostgreSQL
+            // (validado nos testes de integração contra banco real).
             consulta = consulta.Where(l =>
                 l.TituloBusca.Contains(termo)
                 || l.AutorBusca.Contains(termo)
-                || l.Isbn.Valor.Contains(termoIsbn));
+                || l.IsbnBusca.Contains(termoIsbn));
         }
 
         string categoria = TextoBusca.Normalizar(filtro.Categoria);

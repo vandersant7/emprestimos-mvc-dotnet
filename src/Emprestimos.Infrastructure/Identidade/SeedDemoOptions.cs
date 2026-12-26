@@ -1,9 +1,10 @@
 namespace Emprestimos.Infrastructure.Identidade;
 
 /// <summary>
-/// Contas de demonstração criadas apenas em ambiente de desenvolvimento.
-/// As senhas vêm de configuração/ambiente (ex.: SeedDemo__AdminSenha);
-/// sem elas, nenhuma conta demo é criada.
+/// Contas de demonstração, criadas apenas quando o seed demo está ligado
+/// (desenvolvimento ou docker compose de demonstração). As senhas vêm de
+/// configuração/ambiente (ex.: SeedDemo__AdminSenha); sem elas, nenhuma
+/// conta demo é criada.
 /// </summary>
 public sealed class SeedDemoOptions
 {
