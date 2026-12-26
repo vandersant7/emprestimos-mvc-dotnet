@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+# Só leitura: o CI não precisa escrever no repositório.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  build-e-testes:
+    name: Build e testes (PostgreSQL real)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: emprestimos_testes
+          # Senha só do banco efêmero de testes do CI.
+          POSTGRES_PASSWORD: testes-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U emprestimos_testes -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Liga a suíte de integração e os testes só-PostgreSQL contra o
+      # service container acima (bancos descartáveis por teste/fábrica).
+      EMPRESTIMOS_TESTES_POSTGRES: >-
+        Host=localhost;Port=5432;Database=postgres;
+        Username=emprestimos_testes;Password=testes-ci
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Restaurar pacotes
+        run: dotnet restore Emprestimos.sln
+
+      - name: Verificar formatação
+        run: dotnet format Emprestimos.sln --verify-no-changes --no-restore
+
+      - name: Compilar (warnings são erros)
+        run: dotnet build Emprestimos.sln --configuration Release --no-restore
+
+      - name: Verificar pacotes vulneráveis
+        run: |
+          saida="$(dotnet list Emprestimos.sln package --vulnerable --include-transitive)"
+          echo "$saida"
+          if echo "$saida" | grep -q "has the following vulnerable packages"; then
+            echo "::error::Há pacotes com vulnerabilidades conhecidas."
+            exit 1
+          fi
+
+      - name: Rodar os testes
+        run: dotnet test Emprestimos.sln --configuration Release --no-build
+
+  docker:
+    name: Docker compose do zero
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Subir aplicação + PostgreSQL
+        run: docker compose up --detach --build
+
+      - name: Esperar a aplicação ficar saudável
+        run: |
+          for tentativa in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              echo
+              echo "Aplicação saudável."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::A aplicação não ficou saudável a tempo."
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: Conferir home e login da conta demo
+        run: |
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q "Empréstimos de Livros"
+          # Login real do Admin demo (com token anti-forgery), como um navegador.
+          jar="$(mktemp)"
+          token="$(curl --fail --silent --cookie-jar "$jar" http://127.0.0.1:8080/Conta/Entrar \
+            | grep -o 'name="__RequestVerificationToken"[^>]*value="[^"]*"' \
+            | grep -o 'value="[^"]*"' | head -1 | cut -d'"' -f2)"
+          test -n "$token"
+          curl --fail --silent --cookie "$jar" --cookie-jar "$jar" \
+            --data-urlencode "Email=admin@emprestimos.local" \
+            --data-urlencode "Senha=AdminDemo1" \
+            --data-urlencode "LembrarDeMim=false" \
+            --data-urlencode "__RequestVerificationToken=$token" \
+            --output /dev/null http://127.0.0.1:8080/Conta/Entrar
+          curl --fail --silent --cookie "$jar" http://127.0.0.1:8080/Admin \
+            | grep -q "Painel do administrador"
+          echo "Home, login demo e painel do Admin conferidos."
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs
+
+      - name: Derrubar e limpar volumes
+        if: always()
+        run: docker compose down --volumes
