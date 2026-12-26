@@ -32,6 +32,7 @@ body {
 
 .conteudo {
     flex: 1;
+    min-width: 0;
     width: min(72rem, 100%);
     margin: 0 auto;
     padding: 2rem 1.5rem;
@@ -243,6 +244,7 @@ body {
 
 .tabela-rolavel {
     overflow-x: auto;
+    max-width: 100%;
 }
 
 .tabela {
@@ -358,5 +360,25 @@ body {
 
     .detalhes dd {
         margin-bottom: 0.6rem;
+    }
+}
+
+@media (max-width: 40rem) {
+    .tabela th:nth-child(3),
+    .tabela td:nth-child(3),
+    .tabela th:nth-child(4),
+    .tabela td:nth-child(4),
+    .tabela th:nth-child(5),
+    .tabela td:nth-child(5) {
+        display: none;
+    }
+
+    .tabela .acoes {
+        white-space: normal;
+    }
+
+    .tabela .acoes a {
+        display: inline-block;
+        margin: 0 0.4rem 0.25rem 0;
     }
 }
