@@ -1,0 +1,70 @@
+@model IReadOnlyList<EmprestimoDto>
+@{
+    bool mostrarLeitor = ViewData["MostrarLeitor"] as bool? ?? false;
+    bool ehAdmin = ViewData["EhAdmin"] as bool? ?? false;
+}
+
+<div class="tabela-rolavel">
+    <table class="tabela tabela-emprestimos">
+        <thead>
+            <tr>
+                <th scope="col">Livro</th>
+                @if (mostrarLeitor)
+                {
+                    <th scope="col" class="col-opcional">Leitor</th>
+                }
+                <th scope="col" class="col-opcional">Empréstimo</th>
+                <th scope="col">Devolução prevista</th>
+                <th scope="col">Situação</th>
+                <th scope="col"><span class="somente-leitor-tela">Ações</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (EmprestimoDto item in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Livros" asp-action="Detalhes" asp-route-id="@item.LivroId">@item.LivroTitulo</a>
+                        <span class="texto-apoio">— @item.LivroAutor</span>
+                    </td>
+                    @if (mostrarLeitor)
+                    {
+                        <td class="col-opcional">@item.LeitorNome</td>
+                    }
+                    <td class="col-opcional">@FormatoData.Dia(item.DataEmprestimo)</td>
+                    <td>@FormatoData.Dia(item.DataPrevistaDevolucao)</td>
+                    <td>
+                        @if (item.Atrasado)
+                        {
+                            <span class="selo selo-indisponivel">Atrasado há @item.DiasDeAtraso dia(s)</span>
+                        }
+                        else if (item.Ativo)
+                        {
+                            <span class="selo @(item.DiasRestantes <= 3 ? "selo-alerta" : "selo-disponivel")">
+                                @(item.DiasRestantes == 0 ? "Vence hoje" : $"Faltam {item.DiasRestantes} dia(s)")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="selo selo-neutro">Devolvido em @FormatoData.Dia(item.DataDevolucao)</span>
+                        }
+                        @if (item.RenovacoesUtilizadas > 0)
+                        {
+                            <span class="texto-apoio">(renovado)</span>
+                        }
+                    </td>
+                    <td class="acoes">
+                        @if (item.PodeRenovar)
+                        {
+                            <a asp-controller="Emprestimos" asp-action="Renovar" asp-route-id="@item.Id">Renovar</a>
+                        }
+                        @if (ehAdmin && item.Ativo)
+                        {
+                            <a asp-controller="Emprestimos" asp-action="Devolver" asp-route-id="@item.Id">Devolver</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

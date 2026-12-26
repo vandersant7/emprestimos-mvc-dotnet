@@ -7,8 +7,11 @@
     <h1>Painel do administrador</h1>
     <p>Olá, @Model.Nome. Papel: @string.Join(", ", Model.Papeis).</p>
     <p class="texto-apoio">
-        O dashboard gerencial e a gestão de empréstimos entram nas
-        próximas etapas. Por enquanto, gerencie o catálogo de livros.
+        O dashboard gerencial entra na próxima etapa. Por enquanto,
+        gerencie o catálogo e acompanhe os empréstimos.
     </p>
-    <p><a class="botao" asp-controller="Livros" asp-action="Index">Gerenciar catálogo</a></p>
+    <p class="acoes-pagina">
+        <a class="botao" asp-controller="Livros" asp-action="Index">Gerenciar catálogo</a>
+        <a class="botao botao-secundario" asp-controller="Emprestimos" asp-action="Gerencial">Empréstimos</a>
+    </p>
 </section>

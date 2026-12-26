@@ -1,0 +1,36 @@
+@model GerencialEmprestimosViewModel
+@{
+    ViewData["Title"] = "Empréstimos (gerencial)";
+}
+
+<section>
+    <div class="cabecalho-pagina">
+        <h1>Empréstimos</h1>
+        <a class="botao botao-secundario" asp-controller="Livros" asp-action="Index">Catálogo</a>
+    </div>
+
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="situacao">Situação</label>
+            <select id="situacao" name="situacao">
+                <option value="Todos" selected="@(Model.Situacao == SituacaoEmprestimo.Todos)">Todos</option>
+                <option value="Ativos" selected="@(Model.Situacao == SituacaoEmprestimo.Ativos)">Ativos</option>
+                <option value="Atrasados" selected="@(Model.Situacao == SituacaoEmprestimo.Atrasados)">Atrasados</option>
+                <option value="Devolvidos" selected="@(Model.Situacao == SituacaoEmprestimo.Devolvidos)">Devolvidos</option>
+            </select>
+        </div>
+        <button type="submit" class="botao">Filtrar</button>
+        <a class="botao botao-secundario" asp-action="Gerencial">Limpar</a>
+    </form>
+
+    @if (Model.Emprestimos.Count == 0)
+    {
+        <p class="estado-vazio">Nenhum empréstimo com essa situação.</p>
+    }
+    else
+    {
+        <p class="texto-apoio">@Model.Emprestimos.Count empréstimo(s) encontrado(s).</p>
+        @await Html.PartialAsync("_TabelaEmprestimos", Model.Emprestimos,
+            new ViewDataDictionary(ViewData) { ["MostrarLeitor"] = true, ["EhAdmin"] = true })
+    }
+</section>

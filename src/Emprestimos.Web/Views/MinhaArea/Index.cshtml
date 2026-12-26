@@ -7,8 +7,11 @@
     <h1>Minha área</h1>
     <p>Olá, @Model.Nome. Papel: @string.Join(", ", Model.Papeis).</p>
     <p class="texto-apoio">
-        Seus empréstimos e o histórico entram nas próximas etapas.
-        Por enquanto, explore o catálogo de livros.
+        Acompanhe seus empréstimos ativos, prazos e histórico,
+        ou explore o catálogo de livros.
     </p>
-    <p><a class="botao" asp-controller="Livros" asp-action="Index">Ver catálogo</a></p>
+    <p class="acoes-pagina">
+        <a class="botao" asp-controller="Emprestimos" asp-action="Index">Meus empréstimos</a>
+        <a class="botao botao-secundario" asp-controller="Livros" asp-action="Index">Ver catálogo</a>
+    </p>
 </section>

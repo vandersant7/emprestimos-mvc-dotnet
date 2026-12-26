@@ -1,5 +1,6 @@
 using Emprestimos.Application.Abstracoes;
 using Emprestimos.Application.Comum;
+using Emprestimos.Application.Emprestimos;
 using Emprestimos.Application.Livros;
 using Emprestimos.Domain.Comum;
 using Emprestimos.Domain.Emprestimos;
@@ -183,6 +184,19 @@ public sealed class LivroServiceTests
         public Task<IReadOnlyList<HistoricoEmprestimoDto>> ListarHistoricoDoLivroAsync(
             Guid livroId, DateTime agora, CancellationToken cancellationToken = default) =>
             Task.FromResult((IReadOnlyList<HistoricoEmprestimoDto>)[]);
+
+        public Task<EmprestimoDto?> ObterDetalhesAsync(
+            Guid id, DateTime agora, CancellationToken cancellationToken = default) =>
+            Task.FromResult<EmprestimoDto?>(null);
+
+        public Task<IReadOnlyList<EmprestimoDto>> ListarDoLeitorAsync(
+            string leitorId, DateTime agora, CancellationToken cancellationToken = default) =>
+            Task.FromResult((IReadOnlyList<EmprestimoDto>)[]);
+
+        public Task<IReadOnlyList<EmprestimoDto>> ListarGerencialAsync(
+            SituacaoEmprestimo situacao, DateTime agora,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult((IReadOnlyList<EmprestimoDto>)[]);
 
         public void Adicionar(Emprestimo emprestimo) => _emprestimos.Add(emprestimo);
     }

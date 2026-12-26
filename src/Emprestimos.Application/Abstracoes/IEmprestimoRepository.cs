@@ -1,3 +1,4 @@
+using Emprestimos.Application.Emprestimos;
 using Emprestimos.Application.Livros;
 using Emprestimos.Domain.Emprestimos;
 
@@ -21,6 +22,19 @@ public interface IEmprestimoRepository
     /// <summary>Histórico do livro com nome do leitor, do mais recente ao mais antigo.</summary>
     Task<IReadOnlyList<HistoricoEmprestimoDto>> ListarHistoricoDoLivroAsync(
         Guid livroId, DateTime agora, CancellationToken cancellationToken = default);
+
+    /// <summary>Empréstimo com livro e leitor resolvidos, para exibição/confirmação.</summary>
+    Task<EmprestimoDto?> ObterDetalhesAsync(
+        Guid id, DateTime agora, CancellationToken cancellationToken = default);
+
+    /// <summary>Todos os empréstimos do leitor (ativos e devolvidos), com livro resolvido.</summary>
+    Task<IReadOnlyList<EmprestimoDto>> ListarDoLeitorAsync(
+        string leitorId, DateTime agora, CancellationToken cancellationToken = default);
+
+    /// <summary>Lista gerencial filtrada por situação, com livro e leitor resolvidos.</summary>
+    Task<IReadOnlyList<EmprestimoDto>> ListarGerencialAsync(
+        SituacaoEmprestimo situacao, DateTime agora,
+        CancellationToken cancellationToken = default);
 
     void Adicionar(Emprestimo emprestimo);
 }

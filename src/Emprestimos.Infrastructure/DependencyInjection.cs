@@ -20,6 +20,7 @@ public static class DependencyInjection
 
         services.AddScoped<ILivroRepository, LivroRepository>();
         services.AddScoped<IEmprestimoRepository, EmprestimoRepository>();
+        services.AddScoped<ILeitorRepository, LeitorRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddIdentity<UsuarioAplicacao, IdentityRole>(options =>

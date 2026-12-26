@@ -1,4 +1,5 @@
 using Emprestimos.Application.Abstracoes;
+using Emprestimos.Domain.Emprestimos;
 using Emprestimos.Domain.Livros;
 using Emprestimos.Infrastructure.Persistencia;
 using Microsoft.AspNetCore.Identity;
@@ -58,7 +59,62 @@ public sealed class InicializadorBancoDados(
         }
 
         await GarantirContaDemoAsync(opcoes.AdminEmail, opcoes.AdminSenha!, "Admin", "Demo", Papeis.Admin);
-        await GarantirContaDemoAsync(opcoes.LeitorEmail, opcoes.LeitorSenha!, "Leitor", "Demo", Papeis.Leitor);
+        UsuarioAplicacao? leitorDemo = await GarantirContaDemoAsync(
+            opcoes.LeitorEmail, opcoes.LeitorSenha!, "Leitor", "Demo", Papeis.Leitor);
+        if (leitorDemo is not null)
+        {
+            await GarantirEmprestimosDemoAsync(leitorDemo, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Empréstimos de demonstração (somente desenvolvimento) para o leitor
+    /// demo: um dentro do prazo, um perto do vencimento e um atrasado,
+    /// para as telas nascerem vivas. Idempotente por livro+leitor e com a
+    /// disponibilidade dos livros coerente (a baixa é do próprio domínio).
+    /// </summary>
+    private async Task GarantirEmprestimosDemoAsync(
+        UsuarioAplicacao leitor, CancellationToken cancellationToken)
+    {
+        // ISBN do livro demo e há quantos dias o empréstimo foi feito
+        // (prazo de 14 dias: -2 vence em 12, -12 vence em 2, -20 atrasou há 6).
+        (string Isbn, int DiasAtras)[] demo =
+        [
+            ("9788535902778", 2),   // Dom Casmurro: ativo, dentro do prazo
+            ("9788595084742", 12),  // O Hobbit: perto do vencimento
+            ("9780451524935", 20),  // 1984: atrasado
+        ];
+
+        DateTime agora = DateTime.UtcNow;
+        bool adicionou = false;
+        foreach ((string isbnTexto, int diasAtras) in demo)
+        {
+            Isbn isbn = Isbn.Criar(isbnTexto);
+            Livro? livro = await contexto.Livros
+                .FirstOrDefaultAsync(l => l.Isbn == isbn && !l.Excluido, cancellationToken);
+            if (livro is null || !livro.TemExemplarDisponivel)
+            {
+                continue;
+            }
+
+            bool jaExiste = await contexto.Emprestimos.AnyAsync(
+                e => e.LivroId == livro.Id && e.LeitorId == leitor.Id, cancellationToken);
+            if (jaExiste)
+            {
+                continue;
+            }
+
+            contexto.Emprestimos.Add(
+                Emprestimo.Criar(livro, leitor.Id, agora.AddDays(-diasAtras)));
+            adicionou = true;
+        }
+
+        if (adicionou)
+        {
+            await contexto.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "Empréstimos de demonstração inseridos para o leitor demo (desenvolvimento).");
+        }
     }
 
     private async Task GarantirLivrosDemoAsync(CancellationToken cancellationToken)
@@ -117,7 +173,7 @@ public sealed class InicializadorBancoDados(
         }
     }
 
-    private async Task GarantirContaDemoAsync(
+    private async Task<UsuarioAplicacao?> GarantirContaDemoAsync(
         string email, string senha, string nome, string sobrenome, string papel)
     {
         UsuarioAplicacao? usuario = await usuarios.FindByEmailAsync(email);
@@ -139,7 +195,7 @@ public sealed class InicializadorBancoDados(
                     "Não foi possível criar a conta demo {Papel}: {Erros}",
                     papel,
                     string.Join("; ", resultado.Errors.Select(e => e.Description)));
-                return;
+                return null;
             }
 
             logger.LogInformation("Conta demo {Papel} criada para desenvolvimento.", papel);
@@ -149,5 +205,7 @@ public sealed class InicializadorBancoDados(
         {
             await usuarios.AddToRoleAsync(usuario, papel);
         }
+
+        return usuario;
     }
 }

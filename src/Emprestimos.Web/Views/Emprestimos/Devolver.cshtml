@@ -1,0 +1,33 @@
+@model ConfirmacaoEmprestimoViewModel
+@{
+    ViewData["Title"] = "Registrar devolução";
+    EmprestimoDto item = Model.Emprestimo;
+}
+
+<section class="cartao cartao-largo">
+    <h1>Registrar devolução</h1>
+    <dl class="detalhes">
+        <dt>Livro</dt><dd>@item.LivroTitulo — @item.LivroAutor</dd>
+        <dt>Leitor</dt><dd>@item.LeitorNome</dd>
+        <dt>Empréstimo</dt><dd>@FormatoData.Dia(item.DataEmprestimo)</dd>
+        <dt>Devolução prevista</dt><dd>@FormatoData.Dia(item.DataPrevistaDevolucao)</dd>
+        <dt>Situação</dt>
+        <dd>@(item.Atrasado ? $"Atrasado há {item.DiasDeAtraso} dia(s)" : item.Situacao)</dd>
+    </dl>
+
+    @if (!item.Ativo)
+    {
+        <p class="alerta alerta-erro" role="alert">
+            Este empréstimo já foi devolvido em @FormatoData.Dia(item.DataDevolucao).
+        </p>
+    }
+
+    <form asp-action="Devolver" asp-route-id="@item.Id" method="post">
+        <p class="acoes-pagina">
+            <button type="submit" class="botao" disabled="@(!item.Ativo)">
+                Confirmar devolução
+            </button>
+            <a class="botao botao-secundario" asp-action="Gerencial">Voltar</a>
+        </p>
+    </form>
+</section>

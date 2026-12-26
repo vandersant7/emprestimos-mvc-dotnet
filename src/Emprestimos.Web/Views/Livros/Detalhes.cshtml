@@ -17,6 +17,11 @@
 
     <p class="acoes-pagina">
         <a class="botao botao-secundario" asp-action="Index">Voltar ao catálogo</a>
+        @if (Model.QuantidadeDisponivel > 0)
+        {
+            <a class="botao" asp-controller="Emprestimos" asp-action="Emprestar"
+               asp-route-livroId="@Model.Id">Emprestar</a>
+        }
         @if (ehAdmin)
         {
             <a class="botao" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
@@ -39,8 +44,8 @@
                         <tr>
                             <th scope="col">Leitor</th>
                             <th scope="col">Empréstimo</th>
-                            <th scope="col">Devolução prevista</th>
-                            <th scope="col">Devolução</th>
+                            <th scope="col" class="col-opcional">Devolução prevista</th>
+                            <th scope="col" class="col-opcional">Devolução</th>
                             <th scope="col">Situação</th>
                         </tr>
                     </thead>
@@ -49,9 +54,9 @@
                         {
                             <tr>
                                 <td>@item.LeitorNome</td>
-                                <td>@item.DataEmprestimo.ToString("dd/MM/yyyy")</td>
-                                <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
-                                <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@FormatoData.Dia(item.DataEmprestimo)</td>
+                                <td class="col-opcional">@FormatoData.Dia(item.DataPrevistaDevolucao)</td>
+                                <td class="col-opcional">@FormatoData.Dia(item.DataDevolucao)</td>
                                 <td>@(item.Atrasado ? "Atrasado" : item.Ativo ? "Ativo" : "Devolvido")</td>
                             </tr>
                         }

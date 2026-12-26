@@ -1,0 +1,36 @@
+@model ConfirmacaoEmprestimoViewModel
+@{
+    ViewData["Title"] = "Renovar empréstimo";
+    EmprestimoDto item = Model.Emprestimo;
+}
+
+<section class="cartao cartao-largo">
+    <h1>Renovar empréstimo</h1>
+    <dl class="detalhes">
+        <dt>Livro</dt><dd>@item.LivroTitulo — @item.LivroAutor</dd>
+        <dt>Leitor</dt><dd>@item.LeitorNome</dd>
+        <dt>Devolução prevista</dt><dd>@FormatoData.Dia(item.DataPrevistaDevolucao)</dd>
+        <dt>Nova data prevista</dt>
+        <dd>@FormatoData.Dia(item.DataPrevistaDevolucao.AddDays(14)) (mais 14 dias)</dd>
+    </dl>
+
+    @if (!item.PodeRenovar)
+    {
+        <p class="alerta alerta-erro" role="alert">
+            @(item.Atrasado
+                ? "Empréstimo atrasado não pode ser renovado. Devolva o livro para regularizar."
+                : item.Ativo
+                    ? "Este empréstimo já utilizou a renovação permitida."
+                    : "Este empréstimo já foi devolvido.")
+        </p>
+    }
+
+    <form asp-action="Renovar" asp-route-id="@item.Id" method="post">
+        <p class="acoes-pagina">
+            <button type="submit" class="botao" disabled="@(!item.PodeRenovar)">
+                Confirmar renovação
+            </button>
+            <a class="botao botao-secundario" asp-action="Index">Voltar</a>
+        </p>
+    </form>
+</section>
