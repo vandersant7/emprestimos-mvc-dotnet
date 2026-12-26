@@ -1,22 +1,25 @@
 using Emprestimos.Application.Abstracoes;
+using Emprestimos.Application.Dashboard;
 using Emprestimos.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Emprestimos.Web.Controllers;
 
-/// <summary>
-/// Área do administrador. Nesta etapa é um painel provisório que prova a
-/// autorização; o dashboard gerencial entra na Etapa 5.
-/// </summary>
+/// <summary>Dashboard gerencial do administrador, com números reais do banco.</summary>
 [Authorize(Policy = PoliticasAutorizacao.SomenteAdmin)]
 [Route("Admin")]
-public sealed class AdminController(IUsuarioAtual usuarioAtual) : Controller
+public sealed class AdminController(
+    IUsuarioAtual usuarioAtual, IDashboardService dashboard) : Controller
 {
     [HttpGet("")]
-    public IActionResult Index() => View(new AreaUsuarioViewModel
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        Nome = usuarioAtual.Nome ?? string.Empty,
-        Papeis = usuarioAtual.Papeis,
-    });
+        DashboardAdminDto dados = await dashboard.ObterDashboardAdminAsync(cancellationToken);
+        return View(new AdminDashboardViewModel
+        {
+            Nome = usuarioAtual.Nome ?? string.Empty,
+            Dashboard = dados,
+        });
+    }
 }

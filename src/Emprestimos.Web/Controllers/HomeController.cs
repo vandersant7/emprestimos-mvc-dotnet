@@ -1,12 +1,18 @@
 using System.Diagnostics;
+using Emprestimos.Application.Abstracoes;
 using Emprestimos.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Emprestimos.Web.Controllers;
 
-public sealed class HomeController : Controller
+public sealed class HomeController(IUsuarioAtual usuarioAtual) : Controller
 {
-    public IActionResult Index() => View();
+    public IActionResult Index() => View(new HomeViewModel
+    {
+        Autenticado = usuarioAtual.Autenticado,
+        Nome = usuarioAtual.Nome,
+        EhAdmin = usuarioAtual.EhAdmin,
+    });
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Erro() =>

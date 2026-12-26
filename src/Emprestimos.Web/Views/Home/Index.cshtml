@@ -1,22 +1,68 @@
+@model HomeViewModel
 @{
     ViewData["Title"] = "Início";
 }
 
 <section class="apresentacao">
+    <p class="apresentacao-selo">Biblioteca</p>
     <h1>Empréstimos de Livros</h1>
-    <p>
-        Catálogo, empréstimos com prazo e renovação, devoluções e histórico —
-        em um só lugar.
+    <p class="apresentacao-texto">
+        Catálogo com controle de exemplares, empréstimo com prazo e renovação,
+        devolução e histórico — para leitores e para quem administra o acervo.
     </p>
-    @if (User.Identity?.IsAuthenticated == true)
+
+    @if (Model.Autenticado)
     {
-        <p><a class="botao" asp-controller="MinhaArea" asp-action="Index">Ir para minha área</a></p>
+        <p class="texto-apoio">Olá, @Model.Nome. Por onde você quer começar?</p>
+        <p class="acoes-pagina">
+            <a class="botao" asp-controller="Livros" asp-action="Index">Ver catálogo</a>
+            <a class="botao botao-secundario" asp-controller="Emprestimos" asp-action="Index">Meus empréstimos</a>
+            @if (Model.EhAdmin)
+            {
+                <a class="botao botao-secundario" asp-controller="Admin" asp-action="Index">Painel do administrador</a>
+            }
+            else
+            {
+                <a class="botao botao-secundario" asp-controller="MinhaArea" asp-action="Index">Minha área</a>
+            }
+        </p>
     }
     else
     {
-        <p>
+        <p class="acoes-pagina">
             <a class="botao" asp-controller="Conta" asp-action="Registrar">Criar conta</a>
             <a class="botao botao-secundario" asp-controller="Conta" asp-action="Entrar">Entrar</a>
         </p>
     }
+</section>
+
+<section aria-labelledby="titulo-como-funciona">
+    <h2 id="titulo-como-funciona">Como funciona</h2>
+    <div class="passos">
+        <article class="passo">
+            <span class="passo-numero" aria-hidden="true">1</span>
+            <h3>Encontre o livro</h3>
+            <p>Busque no catálogo por título, autor ou ISBN, sem se preocupar com acentos, e veja quantos exemplares estão disponíveis.</p>
+        </article>
+        <article class="passo">
+            <span class="passo-numero" aria-hidden="true">2</span>
+            <h3>Pegue emprestado</h3>
+            <p>Registre o empréstimo e acompanhe o prazo na sua área, com o vencimento sempre visível.</p>
+        </article>
+        <article class="passo">
+            <span class="passo-numero" aria-hidden="true">3</span>
+            <h3>Renove ou devolva</h3>
+            <p>Precisa de mais tempo? Renove uma vez por mais 14 dias. Ao devolver, o exemplar volta ao catálogo na hora.</p>
+        </article>
+    </div>
+</section>
+
+<section aria-labelledby="titulo-regras">
+    <h2 id="titulo-regras">Regras de empréstimo</h2>
+    <ul class="regras">
+        <li><strong>14 dias</strong> de prazo por empréstimo.</li>
+        <li><strong>1 renovação</strong> por mais 14 dias, antes do vencimento.</li>
+        <li>Até <strong>3 livros</strong> emprestados ao mesmo tempo.</li>
+        <li>Com livro <strong>atrasado</strong>, novos empréstimos ficam bloqueados até a devolução.</li>
+    </ul>
 </section>

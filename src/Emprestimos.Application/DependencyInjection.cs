@@ -1,3 +1,4 @@
+using Emprestimos.Application.Dashboard;
 using Emprestimos.Application.Emprestimos;
 using Emprestimos.Application.Livros;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ILivroService, LivroService>();
         services.AddScoped<IEmprestimoService, EmprestimoService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         return services;
     }
 }
